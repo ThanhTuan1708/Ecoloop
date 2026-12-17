@@ -43,7 +43,7 @@ export function createMapsHandler({baseUrl=process.env.NULLMAPS_URL,apiKey=proce
   try{
    if(native&&url.pathname===assetPrefix+'/style.json'){
     if(await native.archiveAvailable()){json(200,native.style);return true;}
-    if(!gateway){json(503,{error:'Không đọc được tệp bản đồ Nullmaps trên Vercel Blob.'});return true;}
+    if(!gateway){json(503,{error:'Không đọc được tệp bản đồ Nullmaps từ kho dữ liệu.'});return true;}
    }
    let path;let search='';let asset=false;
    if(url.pathname.startsWith(assetPrefix+'/')){
@@ -55,7 +55,7 @@ export function createMapsHandler({baseUrl=process.env.NULLMAPS_URL,apiKey=proce
     const query=url.searchParams.get('q')?.trim();if(!query||query.length<3||query.length>200){json(400,{error:'Nhập địa điểm từ 3 đến 200 ký tự.'});return true;}
     if(native?.searchAvailable){
      try{json(200,{results:await native.geocode(query)});return true;}
-     catch{if(!gatewaySearch){json(503,{error:'Không đọc được cơ sở dữ liệu tìm địa chỉ Nullmaps trên Vercel Blob.'});return true;}}
+     catch{if(!gatewaySearch){json(503,{error:'Không đọc được cơ sở dữ liệu tìm địa chỉ Nullmaps từ kho dữ liệu.'});return true;}}
     }
     path='/maps/api/geocode/json';search=new URLSearchParams({address:query}).toString();
    }else{json(404,{error:'Không có API bản đồ này.'});return true;}

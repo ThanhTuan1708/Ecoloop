@@ -83,3 +83,15 @@ test('Vercel Nullmaps serves the Blob-backed style and searches the SQLite datas
   await rm(cache,{force:true});
  }
 });
+
+test('Vercel Nullmaps accepts public R2 and Blob datasets and rejects any other host',async()=>{
+ const bucket='pub-'+'0a'.repeat(16)+'.r2.dev';
+ const fetchImpl=async()=>new Response(new Uint8Array(127),{status:206,headers:{'content-range':'bytes 0-126/1000'}});
+ const open=archiveUrl=>call(createMapsHandler({hosted:true,baseUrl:'',geocoderUrl:'',archiveUrl,fetchImpl}),'/api/maps/assets/style.json');
+ for(const host of [bucket,'example.public.blob.vercel-storage.com']){
+  const result=await open(`https://${host}/vietnam.pmtiles`);
+  assert.equal(result.status,200);
+  assert.equal(result.json().sources.vn.url,`pmtiles://https://${host}/vietnam.pmtiles`);
+ }
+ for(const url of [`http://${bucket}/a.pmtiles`,`https://${bucket}.example.com/a.pmtiles`,`https://${bucket}:8443/a.pmtiles`,`https://x.${bucket}/a.pmtiles`,'https://evil.r2.dev/a.pmtiles','https://example.com/a.pmtiles',`https://${bucket}/a.db`])assert.equal((await open(url)).status,503,url);
+});

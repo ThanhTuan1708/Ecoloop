@@ -8,11 +8,14 @@ import {Transform} from 'node:stream';
 import {DatabaseSync} from 'node:sqlite';
 import style from './nullmaps-style.json' with {type:'json'};
 
+// Public object storage only: Vercel Blob or a Cloudflare R2 bucket's r2.dev address.
+const datasetHost=/^(?:[a-z0-9-]+\.public\.blob\.vercel-storage\.com|pub-[0-9a-f]{32}\.r2\.dev)$/;
+
 function datasetUrl(value,extension){
   if(!value)return;
   const url=new URL(value);
-  if(url.protocol!=='https:'||!url.hostname.endsWith('.public.blob.vercel-storage.com')||url.username||url.password||url.search||url.hash||!url.pathname.endsWith(extension)){
-    throw new Error(`Invalid Nullmaps ${extension} Blob URL`);
+  if(url.protocol!=='https:'||!datasetHost.test(url.hostname)||url.port||url.username||url.password||url.search||url.hash||!url.pathname.endsWith(extension)){
+    throw new Error(`Invalid Nullmaps ${extension} dataset URL`);
   }
   return url.href;
 }
